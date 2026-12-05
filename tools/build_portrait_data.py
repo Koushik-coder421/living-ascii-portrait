@@ -350,7 +350,9 @@ def build_portrait(img_path, out_js, scratch_dir):
     body_tex = np.clip(26.0 + grad * 100.0, 0, 115)
     Y_enh = np.where(dark_body_mask, np.maximum(Y_enh, body_tex), Y_enh)
 
-    final_v = Y_enh * fg
+    # Preserve full-photo context softly while keeping detected subjects crisp and prominent
+    fg_full = np.clip(0.26 + fg * 0.74, 0.26, 1.0)
+    final_v = Y_enh * fg_full
 
     # Assign semantic regions across ALL detected people
     region_grid = np.full((rows, cols), R_BODY, dtype=np.int32)

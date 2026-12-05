@@ -182,34 +182,30 @@
       const zp = smootherstep(REVEAL_END, ZOOM_END, elapsed);
       this.zoomProgress = zp;
 
-      const wMult = FACE_COUNT > 1 ? 1.55 : 2.85;
-      const hMult = FACE_COUNT > 1 ? 1.95 : 2.25;
-      const desiredCloseHeight = Math.max(FACE_H * hMult, SRC_H * 0.36);
-      const desiredCloseWidth = Math.max(FACE_W * wMult, SRC_W * 0.42);
-      const closeScale = Math.min(vh / desiredCloseHeight, vw / desiredCloseWidth);
-      const minZoom = FACE_COUNT > 1 ? 1.18 : 1.28;
-      const targetScale = Math.max(this.baseScale * minZoom, Math.min(this.baseScale * 2.35, closeScale));
+      // Keep the entire photo framed with a gentle living breath (no cropping zoom)
+      const targetScale = this.baseScale * 1.05;
 
       const postZoom = smoothstep(ZOOM_END, ZOOM_END + 2.5, elapsed);
-      const breathZoom = postZoom * (Math.sin((elapsed - ZOOM_END) * 0.34) * 0.022);
-      const breathPanX = postZoom * (Math.sin((elapsed - ZOOM_END) * 0.23) * 4.5);
-      const breathPanY = postZoom * (Math.cos((elapsed - ZOOM_END) * 0.29) * 3.0);
-
-      const focusX = FACE_CX + breathPanX;
-      const focusY = FACE_CY + FACE_H * 0.06 + breathPanY;
+      const breathZoom = postZoom * (Math.sin((elapsed - ZOOM_END) * 0.34) * 0.018);
+      const breathPanX = postZoom * (Math.sin((elapsed - ZOOM_END) * 0.23) * 3.5);
+      const breathPanY = postZoom * (Math.cos((elapsed - ZOOM_END) * 0.29) * 2.5);
 
       const curScale = this.baseScale + (targetScale - this.baseScale) * zp;
       const finalScale = curScale * (1 + breathZoom);
 
-      const closeOffsetX = vw * 0.5 - focusX * finalScale;
-      const closeOffsetY = vh * 0.48 - focusY * finalScale;
+      const midX = (SUBJ_MIN_X + SUBJ_MAX_X) * 0.5;
+      const touchBottom = SUBJ_MAX_Y > SRC_H * 0.90;
+      const targetOffsetX = vw * 0.5 - midX * finalScale + breathPanX;
+      const targetOffsetY = (touchBottom
+        ? vh - SRC_H * finalScale
+        : vh * 0.5 - (SUBJ_MIN_Y + SUBJ_MAX_Y) * 0.5 * finalScale) + breathPanY;
 
       const startOX = this.baseOffsetX;
       const startOY = this.baseOffsetY;
 
       this.scale = finalScale;
-      this.offsetX = startOX + (closeOffsetX - startOX) * zp;
-      this.offsetY = startOY + (closeOffsetY - startOY) * zp;
+      this.offsetX = startOX + (targetOffsetX - startOX) * zp;
+      this.offsetY = startOY + (targetOffsetY - startOY) * zp;
     },
 
     screenToPortraitX(sx) {
@@ -1191,7 +1187,8 @@
           const bodyTex = clamp(26 + grad[i] * 100, 0, 115);
           if (bodyTex > yEnh) yEnh = bodyTex;
         }
-        finalV[i] = yEnh * fg[i];
+        const fgFull = clamp(0.26 + fg[i] * 0.74, 0.26, 1.0);
+        finalV[i] = yEnh * fgFull;
       }
     }
 

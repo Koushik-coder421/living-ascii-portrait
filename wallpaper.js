@@ -164,18 +164,21 @@
 
       const activeW = Math.max(1, SUBJ_MAX_X - SUBJ_MIN_X);
       const activeH = Math.max(1, SUBJ_MAX_Y - SUBJ_MIN_Y);
-      const touchBottom = SUBJ_MAX_Y > SRC_H * 0.90;
-      const fitH = touchBottom ? Math.max(1, SRC_H - Math.max(0, SUBJ_MIN_Y - CELL_H * 2)) : activeH;
-      const fillW = vw <= 768 ? 0.98 : 0.94;
+      const isCompact = vw <= 768;
+      const fillW = isCompact ? 0.99 : 0.94;
+      const usableH = isCompact ? Math.max(1, vh - 68) : vh * 0.96;
 
       this.baseScale = Math.min(
         (vw * fillW) / activeW,
-        (vh * (touchBottom ? 0.98 : 0.94)) / fitH
+        usableH / activeH
       );
+      const renderedH = activeH * this.baseScale;
+      const anchorBottom = SUBJ_MAX_Y > SRC_H * 0.90 && renderedH >= vh * 0.82;
+
       this.baseOffsetX = vw * 0.5 - (SUBJ_MIN_X + SUBJ_MAX_X) * 0.5 * this.baseScale;
-      this.baseOffsetY = touchBottom
+      this.baseOffsetY = anchorBottom
         ? vh - SRC_H * this.baseScale
-        : vh * 0.5 - (SUBJ_MIN_Y + SUBJ_MAX_Y) * 0.5 * this.baseScale;
+        : (isCompact ? (vh - 54) * 0.5 : vh * 0.5) - (SUBJ_MIN_Y + SUBJ_MAX_Y) * 0.5 * this.baseScale;
     },
 
     update(elapsed) {
@@ -183,22 +186,26 @@
       this.zoomProgress = zp;
 
       // Keep the entire photo framed with a gentle living breath (no cropping zoom)
-      const targetScale = this.baseScale * 1.05;
+      const targetScale = this.baseScale * 1.04;
 
       const postZoom = smoothstep(ZOOM_END, ZOOM_END + 2.5, elapsed);
-      const breathZoom = postZoom * (Math.sin((elapsed - ZOOM_END) * 0.34) * 0.018);
-      const breathPanX = postZoom * (Math.sin((elapsed - ZOOM_END) * 0.23) * 3.5);
-      const breathPanY = postZoom * (Math.cos((elapsed - ZOOM_END) * 0.29) * 2.5);
+      const breathZoom = postZoom * (Math.sin((elapsed - ZOOM_END) * 0.34) * 0.015);
+      const breathPanX = postZoom * (Math.sin((elapsed - ZOOM_END) * 0.23) * 3.0);
+      const breathPanY = postZoom * (Math.cos((elapsed - ZOOM_END) * 0.29) * 2.2);
 
       const curScale = this.baseScale + (targetScale - this.baseScale) * zp;
       const finalScale = curScale * (1 + breathZoom);
 
       const midX = (SUBJ_MIN_X + SUBJ_MAX_X) * 0.5;
-      const touchBottom = SUBJ_MAX_Y > SRC_H * 0.90;
+      const midY = (SUBJ_MIN_Y + SUBJ_MAX_Y) * 0.5;
+      const renderedH = Math.max(1, SUBJ_MAX_Y - SUBJ_MIN_Y) * finalScale;
+      const anchorBottom = SUBJ_MAX_Y > SRC_H * 0.90 && renderedH >= vh * 0.82;
+      const centerBaseY = vw <= 768 ? (vh - 54) * 0.5 : vh * 0.5;
+
       const targetOffsetX = vw * 0.5 - midX * finalScale + breathPanX;
-      const targetOffsetY = (touchBottom
+      const targetOffsetY = (anchorBottom
         ? vh - SRC_H * finalScale
-        : vh * 0.5 - (SUBJ_MIN_Y + SUBJ_MAX_Y) * 0.5 * finalScale) + breathPanY;
+        : centerBaseY - midY * finalScale) + breathPanY;
 
       const startOX = this.baseOffsetX;
       const startOY = this.baseOffsetY;
@@ -1391,12 +1398,20 @@
   }
 
   async function handlePhotoFile(file) {
-    if (!file || !file.type.startsWith('image/')) return;
+    if (!file) return;
+    const isImage = (file.type && file.type.startsWith('image/'))
+      || /\.(jpe?g|png|webp|gif|bmp|avif|svg|heic|heif|jfif)$/i.test(file.name || '');
+    if (!isImage) return;
     try {
-      let bitmapOrImg;
+      let bitmapOrImg = null;
       if (typeof createImageBitmap === 'function') {
-        bitmapOrImg = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      } else {
+        try {
+          bitmapOrImg = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        } catch (_) {
+          bitmapOrImg = null;
+        }
+      }
+      if (!bitmapOrImg) {
         bitmapOrImg = await new Promise((resolve, reject) => {
           const url = URL.createObjectURL(file);
           const im = new Image();

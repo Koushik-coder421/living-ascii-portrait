@@ -559,6 +559,15 @@ body.portrait-mode {
     left: 50%;
     transform: translateX(-50%);
     bottom: max(14px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 20px);
+    gap: 6px;
+  }
+
+  .glass-pill {
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 8px 12px;
+    opacity: 0.88;
   }
 }
 

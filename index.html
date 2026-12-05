@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ASCII.exe — Living ASCII Portrait</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="site-shell">
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+      <a href="#home" class="nav-logo">&gt; ASCII.exe</a>
+
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav id="nav-menu" class="nav-links" aria-label="Primary">
+        <a href="#home" class="nav-link active">[ Home ]</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="nav-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>SYSTEM ONLINE</span>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main id="home" class="hero">
+      <div class="hero-left">
+        <div class="hero-label">[ LIVING ASCII PORTRAIT ]</div>
+        <h1 class="hero-title">
+          <span>YOUR FACE.</span>
+          <span class="accent">REIMAGINED</span>
+          <span>AS CODE.</span>
+        </h1>
+        <p class="hero-desc">
+          Transform ordinary photographs into living, breathing ASCII art. Every character has a story.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#create" id="hero-cta-btn" class="cta-btn">[ CREATE YOUR LIVING PORTRAIT &rarr; ]</a>
+        </div>
+
+        <ul class="hero-meta" aria-label="Highlights">
+          <li><span class="meta-icon">&#9889;</span> Dynamic Effects</li>
+          <li><span class="meta-icon">&#10024;</span> Custom Styles</li>
+          <li><span class="meta-icon">&#9673;</span> Real-Time Preview</li>
+          <li><span class="meta-icon">&#9825;</span> 100% Free</li>
+        </ul>
+      </div>
+
+      <div class="hero-right">
+        <canvas id="hero-canvas" aria-label="Interactive split portrait transitioning from realistic photo to neon green ASCII"></canvas>
+      </div>
+    </main>
+
+    <!-- Real Portrait Creation / Upload Section -->
+    <section id="create" class="section create-section">
+      <div class="section-header">
+        <span class="section-tag">[ 01 // CONVERTER ]</span>
+        <h2>Upload Any Photo</h2>
+        <p>Processed 100% locally in your browser. Zero uploads, zero storage — supports single &amp; group portraits.</p>
+      </div>
+
+      <div id="create-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose or drop a photo to convert">
+        <div class="dropzone-inner">
+          <div class="dropzone-code">&gt; SELECT_IMAGE_STREAM</div>
+          <p>Drag &amp; drop any portrait or group photo here, or select from your device</p>
+          <div class="dropzone-actions">
+            <button id="create-upload-btn" class="cta-btn" type="button">[ CHOOSE PHOTO &rarr; ]</button>
+            <button id="sample-btn" class="ghost-btn" type="button">[ VIEW LIVE SAMPLE ]</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section">
+      <div class="section-header">
+        <span class="section-tag">[ 02 // CAPABILITIES ]</span>
+        <h2>Built for Living Motion</h2>
+      </div>
+      <div class="grid-4">
+        <article class="feature-item">
+          <h3>Multi-Person Detection</h3>
+          <p>Automatically captures one or multiple faces, hair, and full outfits while suppressing background clutter.</p>
+        </article>
+        <article class="feature-item">
+          <h3>Cursor &amp; Touch Physics</h3>
+          <p>Characters scatter, ripple, and spring back into place smoothly on desktop cursors and mobile touchscreens.</p>
+        </article>
+        <article class="feature-item">
+          <h3>Aspect &amp; EXIF Safe</h3>
+          <p>Preserves native photo proportions and mobile orientation without stretching or cropping subjects.</p>
+        </article>
+        <article class="feature-item">
+          <h3>100% Client-Side</h3>
+          <p>Everything runs in HTML5 Canvas &amp; TypedArrays. Nothing leaves your browser.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Gallery / Preview Section -->
+    <section id="gallery" class="section">
+      <div class="section-header">
+        <span class="section-tag">[ 03 // LIVE_DEMO ]</span>
+        <h2>Interactive Canvas Preview</h2>
+        <p>Launch the full-screen Living ASCII Portrait engine with real-time zoom, hair flow, and ripple physics.</p>
+      </div>
+      <div class="gallery-bar">
+        <button id="gallery-sample-btn" class="cta-btn" type="button">[ LAUNCH FULLSCREEN PORTRAIT &rarr; ]</button>
+      </div>
+    </section>
+
+    <!-- About & Contact Sections -->
+    <section id="about" class="section">
+      <div class="section-header">
+        <span class="section-tag">[ 04 // ABOUT ]</span>
+        <h2>ASCII.exe</h2>
+        <p>A lightweight, zero-dependency digital art engine that transforms static photographs into living monospace code across phones, tablets, laptops, and desktops.</p>
+      </div>
+    </section>
+
+    <footer id="contact" class="footer">
+      <span>&gt; ASCII.exe // CLIENT-SIDE ENGINE</span>
+      <span>NO DATA STORED &bull; READY FOR VERCEL</span>
+    </footer>
+  </div>
+
+  <!-- Full-Screen Living ASCII Portrait Stage -->
+  <canvas id="wallpaper" class="hidden" aria-label="Living ASCII Portrait Canvas"></canvas>
+
+  <div id="photo-controls" class="hidden">
+    <input id="photo-input" type="file" accept="image/*" hidden />
+    <button id="upload-btn" class="glass-pill" type="button" title="Convert another photo">Choose Photo</button>
+    <button id="theme-btn" class="glass-pill" type="button" title="Switch between White and Neon Green ASCII">Style: White</button>
+    <button id="back-btn" class="glass-pill" type="button" title="Back to ASCII.exe">Home</button>
+  </div>
+
+  <div id="drop-overlay" aria-hidden="true">DROP PHOTO TO CONVERT</div>
+
+  <script src="portrait-data.js"></script>
+  <script src="hero-ascii.js"></script>
+  <script src="wallpaper.js"></script>
+</body>
+</html>

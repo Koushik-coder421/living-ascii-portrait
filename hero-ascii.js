@@ -210,6 +210,11 @@
 
   resizeHero();
   window.addEventListener('resize', resizeHero);
+  window.addEventListener('orientationchange', () => setTimeout(resizeHero, 120));
+  if (typeof ResizeObserver === 'function') {
+    const heroRo = new ResizeObserver(() => resizeHero());
+    heroRo.observe(heroCanvas);
+  }
 
   // Interactive cursor / touch state
   const ripples = [];
@@ -477,6 +482,7 @@
 
   function startLoop() {
     if (rafId !== null) return;
+    resizeHero();
     running = true;
     lastTime = performance.now();
     rafId = requestAnimationFrame(renderHero);

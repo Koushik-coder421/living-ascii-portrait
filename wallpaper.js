@@ -151,14 +151,13 @@
     zoomProgress: 0,
 
     resize() {
-      vw = window.innerWidth;
-      vh = window.innerHeight;
+      const rect = canvas.getBoundingClientRect();
+      vw = Math.max(1, Math.round(rect.width || (window.visualViewport ? window.visualViewport.width : window.innerWidth)));
+      vh = Math.max(1, Math.round(rect.height || (window.visualViewport ? window.visualViewport.height : window.innerHeight)));
       dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       canvas.width = Math.round(vw * dpr);
       canvas.height = Math.round(vh * dpr);
-      canvas.style.width = vw + 'px';
-      canvas.style.height = vh + 'px';
 
       glowCanvas.width = Math.max(1, Math.round(vw * 0.28));
       glowCanvas.height = Math.max(1, Math.round(vh * 0.28));
@@ -167,10 +166,11 @@
       const activeH = Math.max(1, SUBJ_MAX_Y - SUBJ_MIN_Y);
       const touchBottom = SUBJ_MAX_Y > SRC_H * 0.90;
       const fitH = touchBottom ? Math.max(1, SRC_H - Math.max(0, SUBJ_MIN_Y - CELL_H * 2)) : activeH;
+      const fillW = vw <= 768 ? 0.98 : 0.94;
 
       this.baseScale = Math.min(
-        (vw * 0.94) / activeW,
-        (vh * (touchBottom ? 0.96 : 0.92)) / fitH
+        (vw * fillW) / activeW,
+        (vh * (touchBottom ? 0.98 : 0.94)) / fitH
       );
       this.baseOffsetX = vw * 0.5 - (SUBJ_MIN_X + SUBJ_MAX_X) * 0.5 * this.baseScale;
       this.baseOffsetY = touchBottom
@@ -1486,6 +1486,10 @@
     camera.resize();
   }
   window.addEventListener('resize', () => camera.resize());
+  window.addEventListener('orientationchange', () => setTimeout(() => camera.resize(), 120));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => camera.resize());
+  }
 
   function renderFrame(now) {
     const rawDt = (now - lastTime) * 0.001;
